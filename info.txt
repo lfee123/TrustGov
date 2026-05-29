@@ -1,0 +1,195 @@
+==============================================================================
+  TrustGov AI - Project Documentation
+  Trust-Adaptive Retrieval-Augmented Policy Intelligence System
+  A Hallucination-Aware, Region-Aware Government Scheme Assistant for India
+==============================================================================
+
+PROJECT NAME: TrustGov AI
+VERSION: 1.0.0
+DATE: May 2026
+LICENSE: MIT
+
+==============================================================================
+  OVERVIEW
+==============================================================================
+
+TrustGov AI is an intelligent policy assistant designed to help Indian
+citizens, government officials, and researchers query and understand
+government scheme policies with confidence. Unlike conventional chatbots,
+TrustGov AI is built with trust and transparency at its core — every
+response comes with a confidence score, hallucination risk assessment,
+and traceable source citations.
+
+The system uses Retrieval-Augmented Generation (RAG) to ground its
+responses in actual policy documents, significantly reducing the risk
+of fabricated or inaccurate information.
+
+==============================================================================
+  KEY FEATURES
+==============================================================================
+
+1. SMART RETRIEVAL (FAISS + Sentence Transformers)
+   - Semantic search using all-MiniLM-L6-v2 embeddings
+   - FAISS vector index for fast similarity search
+   - Smart text chunking with paragraph-aware splitting and overlap
+   - Automatic index building and persistence
+
+2. REGION & ENTITY EXTRACTION
+   - Detects Indian states and union territories from queries
+   - Identifies scheme names using alias matching
+   - Extracts social categories (SC/ST/OBC/EWS/BPL)
+   - Detects age references for eligibility matching
+   - Extracts topic keywords (eligibility, documents, premium, etc.)
+
+3. METADATA-AWARE RETRIEVAL
+   - Filters and boosts results by state, scheme, and version
+   - Prioritizes scheme-specific chunks when a scheme is mentioned
+   - Applies region-based relevance boosting
+
+4. CONFIDENCE SCORING
+   - Composite formula: 0.6 * retrieval_score + 0.4 * (1 - contradiction)
+   - Three-tier color coding: Green (>75%), Yellow (50-75%), Red (<50%)
+   - Detailed breakdown of retrieval and faithfulness components
+   - Visual confidence meter with progress bar
+
+5. HALLUCINATION / CONTRADICTION DETECTION
+   - Cosine similarity between generated response and source chunks
+   - Per-chunk similarity scores
+   - Cross-chunk consistency checking
+   - Risk level assessment (Low/Moderate/High)
+
+6. SOURCE CITATIONS
+   - Every response includes traceable source references
+   - Shows file name, chunk ID, total chunks, scheme name, version
+   - Match percentage for each source chunk
+   - Preview of source content
+
+7. POLICY DRIFT DETECTION
+   - Compare old vs new versions of the same scheme
+   - Section-level granular comparison using semantic similarity
+   - Detects new sections, modified content, and removed sections
+   - Drift score quantification
+   - Human-readable change summary
+
+8. PDF DOCUMENT SUPPORT
+   - Upload new policy PDFs through the UI
+   - Automatic text extraction, chunking, and indexing
+   - Incremental index updates (no full rebuild needed)
+   - Supports batch upload of multiple files
+
+9. PROFESSIONAL UI
+   - Clean, modern Streamlit interface with dark/light mode support
+   - Chat-based interaction with message history
+   - Tabbed layout: Chat, Drift Detection, About
+   - Expandable panels for metrics, sources, and entities
+   - Clickable example queries for quick start
+   - Responsive sidebar with system status and controls
+
+==============================================================================
+  TECH STACK
+==============================================================================
+
+Component           | Technology              | Purpose
+--------------------|-------------------------|----------------------------------
+UI & Backend        | Streamlit >= 1.28       | Web interface and application logic
+Vector Search       | FAISS (faiss-cpu)       | Fast similarity search
+Embeddings          | sentence-transformers   | Text to vector conversion
+Embedding Model     | all-MiniLM-L6-v2       | Lightweight, high-quality embeddings
+PDF Parsing         | PyPDF2                  | Extract text from PDF documents
+Numerical Computing | NumPy                   | Vector operations
+ML Utilities        | scikit-learn            | Similarity computations
+Visualization       | Plotly                  | Charts and metrics display
+
+==============================================================================
+  BUILT-IN SCHEME DATA
+==============================================================================
+
+The system includes comprehensive data for 5 major Indian government schemes:
+
+1. PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)
+   - Income support of Rs. 6,000/year for farmers
+   - Eligibility, exclusions, registration, documents, grievance
+
+2. PMFBY (Pradhan Mantri Fasal Bima Yojana)
+   - Crop insurance scheme
+   - Premium rates, coverage risks, claim settlement, technology usage
+
+3. PMAY (Pradhan Mantri Awas Yojana)
+   - Housing for All scheme
+   - Urban and Rural components, CLSS details, eligibility categories
+
+4. PMJDY (Pradhan Mantri Jan Dhan Yojana)
+   - Financial inclusion scheme
+   - Account features, overdraft, insurance, eligibility
+
+5. Ayushman Bharat (AB-PMJAY)
+   - Health assurance scheme
+   - Rs. 5 lakh coverage, eligibility, packages, empanelled hospitals
+
+Additionally, older versions (v1.0) of PM-KISAN and PMFBY are included
+for demonstrating the policy drift detection feature.
+
+==============================================================================
+  ARCHITECTURE
+==============================================================================
+
+User Query
+    |
+    v
+[Entity Extraction] --> State, Scheme, Category, Age, Keywords
+    |
+    v
+[FAISS Retrieval] --> Top-K semantically similar chunks
+    |
+    v
+[Metadata Filtering] --> Boost by state/scheme match
+    |
+    v
+[Response Generation] --> Extractive response from top chunks
+    |
+    v
+[Contradiction Check] --> Cosine similarity with sources
+    |
+    v
+[Confidence Scoring] --> 0.6 * retrieval + 0.4 * faithfulness
+    |
+    v
+[Display] --> Response + Confidence + Sources + Risk
+
+==============================================================================
+  LLM CONFIGURATION (Optional)
+==============================================================================
+
+By default, TrustGov AI uses extractive summarization from retrieved chunks.
+For LLM-based generation, the system is designed to be configurable with:
+
+- Google Gemini API (set GOOGLE_API_KEY environment variable)
+- OpenAI API (set OPENAI_API_KEY environment variable)
+- Ollama (local LLM, configure OLLAMA_BASE_URL)
+
+To use an LLM, modify the generate_response() function in app.py to
+call the appropriate API with the retrieved context as input.
+
+==============================================================================
+  FUTURE ENHANCEMENTS
+==============================================================================
+
+- Multi-language support (Hindi, regional languages)
+- Voice input/output for accessibility
+- Real-time policy monitoring via RSS/API feeds
+- User feedback loop for continuous improvement
+- Advanced LLM integration with guardrails
+- Mobile-responsive progressive web app
+- Role-based access control
+- Analytics dashboard for query patterns
+- Automated policy summarization
+- Integration with government APIs (DigiLocker, UMANG)
+
+==============================================================================
+  CONTACT & SUPPORT
+==============================================================================
+
+For issues, feature requests, or contributions, please open an issue
+on the project repository or contact the development team.
+
+==============================================================================

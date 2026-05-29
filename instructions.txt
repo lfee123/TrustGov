@@ -1,0 +1,142 @@
+==============================================================================
+  TrustGov AI - Instructions
+  Trust-Adaptive Retrieval-Augmented Policy Intelligence System
+==============================================================================
+
+PREREQUISITES:
+  - Python 3.10 or higher
+  - pip (Python package manager)
+  - Internet connection (for first-time model download)
+
+==============================================================================
+  SETUP & INSTALLATION
+==============================================================================
+
+1. Open a terminal/command prompt and navigate to the project directory:
+   
+   cd path/to/project
+
+2. (Optional but recommended) Create a virtual environment:
+   
+   python -m venv venv
+   
+   Activate it:
+   - Windows:   venv\Scripts\activate
+   - Linux/Mac: source venv/bin/activate
+
+3. Install all dependencies:
+   
+   pip install -r requirements.txt
+
+4. Run the application:
+   
+   streamlit run app.py
+
+5. The app will open in your browser at http://localhost:8501
+
+==============================================================================
+  FIRST-TIME SETUP (Automatic)
+==============================================================================
+
+On the first run, the app will automatically:
+  - Download the 'all-MiniLM-L6-v2' sentence-transformer model (~90 MB)
+  - Load built-in sample data for 5 Indian government schemes
+  - Build the FAISS vector index
+  - Save the index to the vectorstore/ directory
+
+This process takes 1-3 minutes depending on your internet speed and hardware.
+Subsequent runs will load the saved index instantly.
+
+==============================================================================
+  HOW TO USE
+==============================================================================
+
+1. ASKING QUESTIONS:
+   - Type your question in the chat input at the bottom
+   - Or click one of the example queries shown on the home screen
+   - The system extracts entities (state, scheme, category) from your query
+   - It retrieves relevant chunks from the FAISS index
+   - A response is generated with confidence scoring and source citations
+
+2. UNDERSTANDING THE OUTPUT:
+   - Response: The answer to your query, extracted from policy documents
+   - Confidence Score: Composite score (green/yellow/red) showing trust level
+     Formula: 0.6 * retrieval_score + 0.4 * (1 - contradiction_score)
+   - Extracted Entities: Detected states, schemes, categories from your query
+   - Hallucination Check: Cosine similarity check between response and sources
+   - Source Citations: Exact source files and chunk references
+
+3. UPLOADING PDFs:
+   - Use the sidebar "Upload Policy PDFs" section
+   - Upload any PDF documents about government schemes
+   - They are automatically indexed and added to the knowledge base
+   - PDFs are saved in the data/ directory
+
+4. REBUILDING THE INDEX:
+   - Click "Rebuild Index" in the sidebar to force a fresh index build
+   - Useful after adding new PDFs or modifying existing ones
+
+5. POLICY DRIFT DETECTION:
+   - Go to the "Drift Detection" tab
+   - Select a scheme (PM-KISAN or PMFBY have built-in version data)
+   - Click "Analyze Drift" to compare old vs new versions
+   - Review detected changes: new sections, modifications, and removals
+
+==============================================================================
+  ADDING CUSTOM SCHEME DATA
+==============================================================================
+
+Option A: Upload PDFs via the sidebar (recommended)
+Option B: Place PDF files directly in the data/ folder, then rebuild the index
+
+The system automatically:
+  - Extracts text from PDFs using PyPDF2
+  - Detects scheme names and version numbers
+  - Splits content into smart chunks with overlap
+  - Embeds and indexes all chunks in FAISS
+
+==============================================================================
+  CONFIDENCE SCORING EXPLAINED
+==============================================================================
+
+The confidence score uses a weighted formula:
+
+  confidence = 0.6 * retrieval_score + 0.4 * (1 - contradiction_score)
+
+Where:
+  - retrieval_score: Average cosine similarity of top retrieved chunks (0 to 1)
+  - contradiction_score: How much the response deviates from sources (0 to 1)
+
+Color coding:
+  - GREEN  (>= 75%): High confidence, response well-supported by sources
+  - YELLOW (50-75%): Medium confidence, partially supported
+  - RED    (< 50%):  Low confidence, high hallucination risk
+
+==============================================================================
+  TROUBLESHOOTING
+==============================================================================
+
+1. "ModuleNotFoundError": Run pip install -r requirements.txt again
+2. Slow first run: The model download is one-time only; be patient
+3. Empty results: Make sure the index is built (check sidebar status)
+4. PDF not indexing: Ensure the PDF contains extractable text (not scanned images)
+5. Port conflict: Run with streamlit run app.py --server.port 8502
+
+==============================================================================
+  PROJECT STRUCTURE
+==============================================================================
+
+project/
+  app.py                 - Main Streamlit application
+  retriever.py           - FAISS index builder and search engine
+  region_filter.py       - Entity extraction and metadata filtering
+  contradiction_checker.py - Hallucination detection via cosine similarity
+  confidence_scorer.py   - Composite confidence scoring
+  drift_detector.py      - Policy version comparison
+  utils.py               - Configuration, constants, helpers
+  sample_data.py         - Built-in scheme data for 5 Indian schemes
+  requirements.txt       - Python dependencies
+  instructions.txt       - This file
+  info.txt               - Full project documentation
+  data/                  - Place PDF files here
+  vectorstore/           - FAISS index stored here (auto-generated)
